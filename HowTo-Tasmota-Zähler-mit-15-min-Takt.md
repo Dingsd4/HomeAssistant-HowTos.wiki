@@ -10,11 +10,13 @@ Tasmota Sensor im DG: sensor.z_dg_total_kwh
 * Name: z_dg_total_kwh_gefiltert
 * Zustand:
 ```yaml
-{% set wert = states('sensor.z_dg_total_kwh') | float %}
-{% if wert > 0 and wert < 100 %}
-  {{ wert }}
+{% set neu = states('sensor.tasmota_z_dg_total_kwh') | float(0) %}
+{% set alt = states('sensor.z_dg_total_kwh_gefiltert') | float(0) %}
+{% set delta = neu - alt %}
+{% if neu > alt and delta <= 10 %}
+  {{ neu }}
 {% else %}
-  {{ states('sensor.z_dg_total_kwh_gefiltert') | float(0) }}
+  {{ alt }}
 {% endif %}
 ```
 * Maßeinheit: kWh
