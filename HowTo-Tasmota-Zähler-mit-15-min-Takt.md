@@ -66,6 +66,28 @@ mode: single
 
 
 # Anzeige und Ausgabe
-## Einstellungen > Geräte > Helfer > Verbrauchszähler
+## Einstellungen > Geräte > Helfer > Sensor-Template
+* Name: z_dg_15min_anzeige
+* Zustand: {{ states('input_number.*_15min_snapshot') | float(0) }}
+* Maßeinheit: kWh
+* Geräteklasse: Energie
+* Zustandsklasse: Summenwert
+
 
 # Export CSV
+## Benutzer > Sicherheit > Langlebige Zugriffstoken > Erstellen
+Token kopieren und sichern (langer text)
+
+### Windows:
+```ps1
+$token = "{TOKENDATA}"
+$url = "{SERVER}/api/history/period/2025-09-01T00:00:00?end_time=2025-10-01T00:00:00&filter_entity_id=sensor.z_dg_15min_anzeige"
+$response = Invoke-RestMethod -Uri $url -Headers @{Authorization = "Bearer $token"} -Method Get
+$response | ConvertTo-Json -Depth 10 | Out-File "2025-09-z_dg_15min_anzeige.json"
+$data = $response[0] | Where-Object { $_.state -ne "unknown" }
+$data.Count
+$data | Select-Object `
+    @{Name="Zeit";Expression={$_.last_updated}}, `
+    @{Name="Wert";Expression={$_.state}} `
+    | Export-Csv -Path "2025-09-z_dg_15min_anzeige.csv" -NoTypeInformation -Encoding UTF8
+```
