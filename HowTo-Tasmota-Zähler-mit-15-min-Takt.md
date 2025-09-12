@@ -20,3 +20,15 @@ Tasmota Sensor im OG: sensor.z_og_total_kwh
 * Maßeinheit: kWh
 * Geräteklasse: Energie
 * Zustandsklasse: Steigender Summenwert
+
+# Verbrauchszähler erstellen (15 min Raster)
+## Einstellungen > Geräte > Helfer > Verbrauchszähler
+
+# Speicher anlegen und schreiben (ein Wert / 15 min)
+## Einstellungen > Geräte > Helfer > Zahlenwert-Eingabe
+## Einstellungen > Automatisierung
+
+# Anzeige und Ausgabe
+## Einstellungen > Geräte > Helfer > Verbrauchszähler
+
+# Export CSV
