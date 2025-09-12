@@ -13,7 +13,7 @@ Tasmota Sensor im DG: sensor.z_dg_total_kwh
 {% set neu = states('sensor.tasmota_z_dg_total_kwh') | float(0) %}
 {% set alt = states('sensor.z_dg_total_kwh_gefiltert') | float(0) %}
 {% set delta = neu - alt %}
-{% if neu > alt and delta <= 10 %}
+{% if neu > alt and (alt == 0 or delta <= 1000) %}
   {{ neu }}
 {% else %}
   {{ alt }}
@@ -49,20 +49,29 @@ Den Wert für die letzten 15 Minuten aus dem _counter_ in den _snapshot_ schreib
 alias: Z_DG_15min_verbrauch
 description: ""
 triggers:
-  - entity_id: sensor.z_dg_15min_counter
-    to: "0"
+  - id: drop
+    entity_id: sensor.z_dg_15min_counter
     trigger: state
-  - entity_id: sensor.z_dg_15min_counter
-    to: "0"
-    for:
-      minutes: 15
+  - id: stagnant
+    entity_id: sensor.z_dg_15min_counter
+    for: "00:15:00"
     trigger: state
+conditions:
+  - condition: or
+    conditions:
+      - condition: template
+        value_template: >
+          {{ trigger.id == 'drop' and (trigger.from_state.state | float(0) >
+          trigger.to_state.state | float(0)) }}
+      - condition: template
+        value_template: |
+          {{ trigger.id == 'stagnant' }}
 actions:
-  - action: input_number.set_value
-    target:
+  - target:
       entity_id: input_number.z_dg_15min_snapshot
     data:
-      value: "{{ state_attr('sensor.z_dg_15min_counter', 'last_period') | float }}"
+      value: "{{ state_attr('sensor.z_dg_15min_counter', 'last_period') | float(0) }}"
+    action: input_number.set_value
 mode: single
 ```
 
