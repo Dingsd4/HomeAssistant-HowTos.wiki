@@ -4,17 +4,17 @@
 * Abrufen per CSV ermöglichen
 
 # Entprellen des Sensors
-Tasmota Sensor im OG: sensor.z_og_total_kwh
+Tasmota Sensor im DG: sensor.z_dg_total_kwh
 
 ## Einstellungen > Geräte > Helfer > Sensor-Template
-* Name: z_og_total_kwh_gefiltert
+* Name: z_dg_total_kwh_gefiltert
 * Zustand:
 ```yaml
-{% set wert = states('sensor.z_og_total_kwh') | float %}
+{% set wert = states('sensor.z_dg_total_kwh') | float %}
 {% if wert > 0 and wert < 100 %}
   {{ wert }}
 {% else %}
-  {{ states('sensor.z_og_total_kwh_gefiltert') | float(0) }}
+  {{ states('sensor.z_dg_total_kwh_gefiltert') | float(0) }}
 {% endif %}
 ```
 * Maßeinheit: kWh
@@ -23,10 +23,47 @@ Tasmota Sensor im OG: sensor.z_og_total_kwh
 
 # Verbrauchszähler erstellen (15 min Raster)
 ## Einstellungen > Geräte > Helfer > Verbrauchszähler
+* Name: z_dg_15min_counter
+* Eingangssensor: z_dg_total_kwh_gefiltert
+* Zyklus: 15min
+* Nettoverbrauch: nein
+* Differenzwerte: nein
+* Rückstellung: nein
+* Immer verfügbar: nein
 
 # Speicher anlegen und schreiben (ein Wert / 15 min)
 ## Einstellungen > Geräte > Helfer > Zahlenwert-Eingabe
-## Einstellungen > Automatisierung
+Anmerkung: Alle Werte sind in kWh
+* Name: z_dg_15min_snapshot
+* Min: 0
+* Max: 100000
+* Schrittweite: 0.001
+
+## Einstellungen > Automatisierung > Neue Automatisierung
+Ausführen wenn der _counter_ auf 0 zurückspringt oder für 15 Minuten auf 0 gestanden ist.
+Den Wert für die letzten 15 Minuten aus dem _counter_ in den _snapshot_ schreiben
+
+```yaml
+alias: Z_DG_15min_verbrauch
+description: ""
+triggers:
+  - entity_id: sensor.z_dg_15min_counter
+    to: "0"
+    trigger: state
+  - entity_id: sensor.z_dg_15min_counter
+    to: "0"
+    for:
+      minutes: 15
+    trigger: state
+actions:
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.z_dg_15min_snapshot
+    data:
+      value: "{{ state_attr('sensor.z_dg_15min_counter', 'last_period') | float }}"
+mode: single
+```
+
 
 # Anzeige und Ausgabe
 ## Einstellungen > Geräte > Helfer > Verbrauchszähler
