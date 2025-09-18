@@ -41,8 +41,8 @@ actions:
 
 # Verbrauchszähler erstellen (15 min Raster)
 ## Einstellungen > Geräte > Helfer > Verbrauchszähler
-* Name: z_dg_15min_counter
-* Eingangssensor: z_dg_total_kwh_gefiltert
+* Name: z_dg_15min_ramp
+* Eingangssensor: z_dg_filter
 * Zyklus: 15min
 * Nettoverbrauch: nein
 * Differenzwerte: nein
@@ -52,24 +52,22 @@ actions:
 # Speicher anlegen und schreiben (ein Wert / 15 min)
 ## Einstellungen > Geräte > Helfer > Zahlenwert-Eingabe
 Anmerkung: Alle Werte sind in kWh
-* Name: z_dg_15min_snapshot
+* Name: z_dg_15min
 * Min: 0
-* Max: 100000
-* Schrittweite: 0.001
+* Max: 1000000000
 
 ## Einstellungen > Automatisierung > Neue Automatisierung
 Ausführen wenn der _counter_ auf 0 zurückspringt oder für 15 Minuten auf 0 gestanden ist.
 Den Wert für die letzten 15 Minuten aus dem _counter_ in den _snapshot_ schreiben
 
 ```yaml
-alias: Z_DG_15min_verbrauch
-description: ""
+alias: z_pv_15min
 triggers:
   - id: drop
-    entity_id: sensor.z_dg_15min_counter
+    entity_id: sensor.z_pv_15min_ramp
     trigger: state
   - id: stagnant
-    entity_id: sensor.z_dg_15min_counter
+    entity_id: sensor.z_pv_15min_ramp
     for: "00:15:00"
     trigger: state
 conditions:
@@ -84,9 +82,9 @@ conditions:
           {{ trigger.id == 'stagnant' }}
 actions:
   - target:
-      entity_id: input_number.z_dg_15min_snapshot
+      entity_id: input_number.z_pv_15min
     data:
-      value: "{{ state_attr('sensor.z_dg_15min_counter', 'last_period') | float(0) }}"
+      value: "{{ state_attr('sensor.z_pv_15min_ramp', 'last_period') | float(0) }}"
     action: input_number.set_value
 mode: single
 ```
