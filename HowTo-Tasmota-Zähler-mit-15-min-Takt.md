@@ -89,11 +89,13 @@ actions:
 mode: single
 ```
 
-
 # Anzeige und Ausgabe
 ## Einstellungen > Geräte > Helfer > Sensor-Template
 * Name: z_dg_15min_anzeige
-* Zustand: {{ states('input_number.*_15min_snapshot') | float(0) }}
+* Zustand:
+```yaml
+{{ states('input_number.z_dg_15min') }}
+```
 * Maßeinheit: kWh
 * Geräteklasse: Energie
 * Zustandsklasse: Summenwert
