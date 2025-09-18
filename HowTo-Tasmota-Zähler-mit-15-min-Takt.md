@@ -6,22 +6,38 @@
 # Entprellen des Sensors
 Tasmota Sensor im DG: sensor.z_dg_total_kwh
 
+## Einstellungen > Geräte > Helfer > Zahlenwert-Eingabe
+* Name: z_dg_memory
+* Min: 1
+* Max: 1000000000
+
 ## Einstellungen > Geräte > Helfer > Sensor-Template
-* Name: z_dg_total_kwh_gefiltert
+* Name: z_dg_filter
 * Zustand:
 ```yaml
-{% set neu = states('sensor.tasmota_z_dg_total_kwh') | float(0) %}
-{% set alt = states('sensor.z_dg_total_kwh_gefiltert') | float(0) %}
-{% set delta = neu - alt %}
-{% if neu > alt and (alt == 0 or delta <= 1000) %}
-  {{ neu }}
-{% else %}
-  {{ alt }}
-{% endif %}
+{% set neu = states('sensor.tasmota_z_dg_total_kwh')|float(0) %}
+{% set alt = states('input.z_dg_memory')|float(0) %}
+{{ neu if neu > alt and neu < 1_000_000 else alt }}
 ```
 * Maßeinheit: kWh
 * Geräteklasse: Energie
 * Zustandsklasse: Steigender Summenwert
+
+## Einstellungen > Automation > Erstellen
+Sichern des gefilterten Wertes im Memory für den nächsten Filterlauf
+```yaml
+mode: single
+triggers:
+  - platform: state
+    entity_id: sensor.z_dg_filter
+conditions: []
+actions:
+  - service: input_number.set_value
+    target:
+      entity_id: input_number.z_dg_memory
+    data:
+      value: "{{ states('sensor.z_dg_filter')|float(0) }}"
+```
 
 # Verbrauchszähler erstellen (15 min Raster)
 ## Einstellungen > Geräte > Helfer > Verbrauchszähler
